@@ -4,6 +4,9 @@ channels:
 - conda-forge
 - bioconda
 dependencies:
+  - bioconductor-mixomics
   - rachis-tiny
+  - rpy2
   - pip
+  - q2-vizard
   - pytest
