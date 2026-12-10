@@ -5,10 +5,10 @@
 #
 # The full license is in the file LICENSE, distributed with this software.
 # ----------------------------------------------------------------------------
+from rachis.core.type import SemanticType
 
-import pandas as pd
+PLSComponentSelection = SemanticType("PLSComponentSelection")
+AssociationMatrix = SemanticType("AssociationMatrix")
+PLSFeatureSelection = SemanticType("PLSFeatureSelection")
 
-
-def duplicate_table(table: pd.DataFrame) -> pd.DataFrame:
-    """Return the input table for export as a new artifact."""
-    return table
+PLSFit = SemanticType("PLSFit")

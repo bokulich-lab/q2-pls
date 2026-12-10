@@ -23,9 +23,13 @@ requirements:
     - versioningit
 
   run:
-    - pandas
+    - bioconductor-mixomics
+    - q2-metadata >={{ q2_metadata }}
     - q2-types >={{ q2_types }}
+    - q2-vizard >={{ q2_vizard }}
+    - q2templates
     - rachis
+    - rpy2
 
 test:
   requires:
