@@ -1,0 +1,9 @@
+channels:
+- https://packages.qiime2.org/qiime2/latest/tiny/passed
+- https://packages.qiime2.org/qiime2/latest/qiime2/passed/
+- conda-forge
+- bioconda
+dependencies:
+  - rachis-tiny
+  - pip
+  - pytest

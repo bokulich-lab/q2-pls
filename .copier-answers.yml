@@ -1,0 +1,18 @@
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# Changes here will be overwritten by Copier
+# NEVER EDIT MANUALLY
+# INSTEAD: run a recopy or update command
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+_commit: 317d2fb
+_src_path: https://github.com/caporaso-lab/plugin-template.git
+author_email: rischv@ethz.ch
+author_name: Vinzent Risch
+license: skip-license
+module_name: q2_pls
+package_name: q2-pls
+plugin_description: A Rachis plugin for multi-omics analyses with mixOmics
+plugin_name: pls
+plugin_short_description: Multi-omics with mixOmics
+project_url: https://github.com/bokulich-lab/q2-pls
+target_distro: tiny

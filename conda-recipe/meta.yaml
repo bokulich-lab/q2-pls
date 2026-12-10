@@ -1,0 +1,42 @@
+package:
+  name: q2-pls
+  version: {{ PLUGIN_VERSION }}
+
+source:
+  path: ..
+
+build:
+  script: make install
+
+requirements:
+  host:
+    - pip
+    - python {{ python }}
+    - setuptools
+    - versioningit
+    - wheel
+
+  build:
+    - python {{ python }}
+    - pip
+    - setuptools
+    - versioningit
+
+  run:
+    - pandas
+    - q2-types >={{ q2_types }}
+    - rachis
+
+test:
+  requires:
+    - pytest
+  imports:
+    - q2_pls
+    - qiime2.plugins.pls
+  commands:
+    - pytest --pyargs q2_pls
+
+about:
+  home: https://github.com/bokulich-lab/q2-pls
+  license: BSD-3-Clause
+  license_family: BSD
