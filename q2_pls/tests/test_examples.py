@@ -15,13 +15,17 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 from rachis import Metadata
 from rachis.plugin.testing import TestPluginBase
-from rachis.sdk.usage import ExecutionUsage
 
 import q2_pls
 from q2_pls import (
     PLSComponentSelectionDirFmt,
     PLSFeatureSelectionDirFmt,
     PLSFitDirFmt,
+)
+from q2_pls.examples import (
+    fit_block_splsda_nutrimouse,
+    select_features_block_splsda_nutrimouse,
+    tune_components_block_splsda_nutrimouse,
 )
 from q2_pls.plugin_setup import plugin
 
@@ -68,6 +72,11 @@ class TestUsageExampleCoverage(unittest.TestCase):
 
 class TestUsageExamples(TestPluginBase):
     package = "q2_pls.tests"
+
+    def setUp(self):
+        super().setUp()
+        self.stdout = self.enterContext(StringIO())
+        self.enterContext(redirect_stdout(self.stdout))
 
     @classmethod
     def setUpClass(cls):
@@ -124,15 +133,9 @@ class TestUsageExamples(TestPluginBase):
                     expected.astype(float) if table == "choices" else expected
                 )
 
-    def test_tune_components_block_splsda_nutrimouse(self):
-        use = ExecutionUsage()
-        action = self.plugin.pipelines["tune_components_block_splsda"]
-        stdout = StringIO()
-        with redirect_stdout(stdout):
-            action.examples["nutrimouse"](use)
-        outputs = use.render()
-        tuning = outputs["tuned_components_nutrimouse"].execute()
-        data = tuning.view(PLSComponentSelectionDirFmt)
+    @tune_components_block_splsda_nutrimouse.create_assertions
+    def test_tune_components_block_splsda_nutrimouse(self, results):
+        data = results.tuned_components_nutrimouse.view(PLSComponentSelectionDirFmt)
 
         expected_stdout = []
         for vote in ("weighted", "majority"):
@@ -149,9 +152,9 @@ class TestUsageExamples(TestPluginBase):
                 f"{vote.capitalize()}Vote component-choice matrix:\n\n"
                 f"{printed_choices}\n\n"
             )
-        self.assertEqual(stdout.getvalue(), "".join(expected_stdout))
+        self.assertEqual(self.stdout.getvalue(), "".join(expected_stdout))
 
-        report = outputs["component_tuning_report"].execute()
+        report = results.component_tuning_report
         with (report._archiver.data_dir / "subfigures" / "index.json").open() as fh:
             report_index = json.load(fh)
         self.assertEqual(list(report_index), ["Error rates", "Component choices"])
@@ -161,22 +164,16 @@ class TestUsageExamples(TestPluginBase):
                 ["Weighted vote", "Majority vote"],
             )
 
-    def test_select_features_block_splsda_nutrimouse(self):
-        use = ExecutionUsage()
-        action = self.plugin.pipelines["select_features_block_splsda"]
-        stdout = StringIO()
-        with redirect_stdout(stdout):
-            action.examples["nutrimouse"](use)
+    @select_features_block_splsda_nutrimouse.create_assertions
+    def test_select_features_block_splsda_nutrimouse(self, results):
         expected_printed_features = self.expected_selected_features.reset_index(
             drop=True
         ).astype(int)
         self.assertEqual(
-            stdout.getvalue(),
+            self.stdout.getvalue(),
             f"\nTuned keepX values:\n\n{expected_printed_features}\n\n",
         )
-        outputs = use.render()
-        selection = outputs["feature_selection_nutrimouse"].execute()
-        data = selection.view(PLSFeatureSelectionDirFmt)
+        data = results.feature_selection_nutrimouse.view(PLSFeatureSelectionDirFmt)
         error_rates = data.error_rate.view(Metadata).to_dataframe()
         selected_features = data.selected_features.view(Metadata).to_dataframe()
         assert_frame_equal(
@@ -187,7 +184,7 @@ class TestUsageExamples(TestPluginBase):
         )
         assert_frame_equal(selected_features, self.expected_selected_features)
 
-        report = outputs["feature_selection_report"].execute()
+        report = results.feature_selection_report
         with (report._archiver.data_dir / "subfigures" / "index.json").open() as fh:
             report_index = json.load(fh)
         self.assertEqual(
@@ -199,16 +196,12 @@ class TestUsageExamples(TestPluginBase):
             ["Component 1", "Component 2"],
         )
 
-    def test_fit_block_splsda_nutrimouse(self):
+    @fit_block_splsda_nutrimouse.create_assertions
+    def test_fit_block_splsda_nutrimouse(self, results):
         """
         Compares the filtered Nutrimouse fit with R fixtures and checks the report.
         """
-        use = ExecutionUsage()
-        action = self.plugin.pipelines["fit_block_splsda"]
-        action.examples["nutrimouse"](use)
-        outputs = use.render()
-
-        fitted = outputs["fit_nutrimouse"].execute().view(PLSFitDirFmt)
+        fitted = results.fit_nutrimouse.view(PLSFitDirFmt)
         fitted.validate()
 
         for name, expected in self.expected_fit.items():
@@ -218,7 +211,7 @@ class TestUsageExamples(TestPluginBase):
                     observed, expected, check_dtype=False, rtol=1e-8, atol=1e-10
                 )
 
-        report = outputs["fit_nutrimouse_plots"].execute()
+        report = results.fit_nutrimouse_plots
         with (report._archiver.data_dir / "subfigures" / "index.json").open() as fh:
             report_index = json.load(fh)
         self.assertEqual(
