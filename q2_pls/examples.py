@@ -10,6 +10,7 @@ from importlib.resources import files
 import pandas as pd
 from q2_types.feature_table import FeatureTable, Unconstrained
 from rachis import Artifact, Metadata, ResultCollection
+from rachis.plugin.testing import usage_test
 from rpy2.robjects import conversion, default_converter, pandas2ri
 from rpy2.robjects.conversion import localconverter
 from rpy2.robjects.packages import importr
@@ -90,6 +91,7 @@ def nutrimouse_fit_feature_selection_factory():
     )
 
 
+@usage_test
 def select_features_block_splsda_nutrimouse(use):
     use.comment(
         "Use the mixOmics Nutrimouse gene and lipid blocks for 34 mice with diet "
@@ -131,8 +133,8 @@ def select_features_block_splsda_nutrimouse(use):
     )
 
 
+@usage_test
 def fit_block_splsda_nutrimouse(use):
-    """Fits DIABLO on the filtered Nutrimouse sample set."""
     use.comment(
         "Fit the Nutrimouse diet outcome using the mixOmics gene and lipid blocks "
         "for 34 mice with diet group sizes of 8, 8, 6, 6, and 6. "
@@ -173,6 +175,7 @@ def fit_block_splsda_nutrimouse(use):
     )
 
 
+@usage_test
 def tune_components_block_splsda_nutrimouse(use):
     use.comment(
         "Use gene expression and lipid measurements from the mixOmics Nutrimouse "
